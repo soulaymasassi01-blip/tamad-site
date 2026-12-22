@@ -2086,7 +2086,7 @@ addEventListener('DOMContentLoaded', () => {
 /* ===== Mode revue client : pastilles + remarques ===== */
 (() => {
   const API = /claude/i.test(location.hostname) ? '' : 'https://script.google.com/macros/s/AKfycbzi_18CsxdciGezke7QpzpPbufzAd5vbaE-YoHvxOpNu0W3jwmvCgsOIqFMUuIeLr3D/exec'; // URL de l'application Web Google Apps Script (remarques partagées sans compte)
-  const LK = 'tamad_revue_v1', NK = 'tamad_revue_nom';
+  const LK = 'tamad_revue_v2', NK = 'tamad_revue_nom';
   const ST = { keep: ['Garder', '✓'], edit: ['Modifier', '✎'], drop: ['Retirer', '✕'] };
   const PAGES = { '': 'Accueil', association: "L'association", formations: 'Formations', formation: 'Fiche formation', intervenants: 'Intervenants', intervenant: 'Fiche intervenant', congres: 'Congrès & Événements', contact: 'Contact', inscription: 'Inscription', confirmation: 'Confirmation', 'espace-participant': 'Espace participant', admin: 'Espace admin' };
   const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -2130,7 +2130,7 @@ addEventListener('DOMContentLoaded', () => {
   }
   async function pull() {
     try { const r = await fetch(API + '?action=list&t=' + Date.now()); const j = await r.json(); if (!j.ok) throw 0;
-      if (mode !== 'shared') { const local = lsGet(LK, []); setMode('shared'); for (const n of local) if (!j.notes.some(x => x.id === n.id)) await api({ action: 'save', note: n }).catch(() => {}); }
+      if (mode !== 'shared') { const local = lsGet(LK, []); setMode('shared'); for (const n of local) if (!j.notes.some(x => x.id === n.id)) await api({ action: 'save', note: n }).catch(() => {}); lsSet(LK, []); }
       const fresh = Date.now() - 20000; const keep = notes.filter(n => (n._t || 0) > fresh && !j.notes.some(x => x.id === n.id));
       if (!pop.classList.contains('on')) { notes = j.notes.concat(keep); render(); } }
     catch (e) { if (mode === 'shared') { $r('rv-mode').innerHTML = '<span></span>Connexion interrompue, nouvel essai dans quelques secondes…'; } }
