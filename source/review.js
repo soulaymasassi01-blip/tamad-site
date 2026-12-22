@@ -39,31 +39,32 @@
   function setMode(m) { mode = m; $r('rv-mode').innerHTML = m === 'shared' ? '<span class="ok"></span>Partagées en direct : TAMAD et vous voyez les mêmes remarques.' : '<span></span>Enregistrées sur cet appareil. Quand vous avez fini, copiez le récapitulatif et envoyez-le.'; }
   setMode('local'); notes = lsGet(LK, []);
   async function save(n) {
-    if (mode === 'shared' && col) {
-      try { await col.doc(n.id).set(n); return; }
+    if (col && writable) {
+      try { await col.doc(n.id).set(n); if (mode !== 'shared') setMode('shared'); return; }
       catch (e) { writable = false; if (unsub) unsub(); setMode('local'); notes = notes.slice(); }
     }
     const i = notes.findIndex(x => x.id === n.id); if (i < 0) notes.push(n); else notes[i] = n; lsSet(LK, notes); render();
   }
   async function remove(id) {
-    if (mode === 'shared' && col) { try { await col.doc(id).delete(); return; } catch (e) { writable = false; if (unsub) unsub(); setMode('local'); } }
+    if (col && writable) { try { await col.doc(id).delete(); return; } catch (e) { writable = false; if (unsub) unsub(); setMode('local'); } }
     notes = notes.filter(x => x.id !== id); lsSet(LK, notes); render();
   }
+  function startSync(db) {
+    col = db.collection('revue');
+    unsub = col.onSnapshot(s => {
+      if (!writable) return;
+      if (mode !== 'shared') {
+        const local = lsGet(LK, []); setMode('shared');
+        local.forEach(n => { if (!s.docs.some(d => d.id === n.id)) col.doc(n.id).set(n).catch(() => {}); });
+      }
+      notes = s.docs.map(d => Object.assign({ id: d.id }, d.data())); render();
+    }, () => { col = null; setMode('local'); notes = lsGet(LK, []); render(); });
+  }
   (async () => {
-    try {
-      if (!window.claude || !window.claude.use) return;
-      const db = await Promise.race([window.claude.use('db'), new Promise(r => setTimeout(() => r(null), 12000))]);
-      if (!db) return;
-      col = db.collection('revue');
-      unsub = col.onSnapshot(s => {
-        if (!writable) return;
-        if (mode !== 'shared') {
-          const local = lsGet(LK, []); setMode('shared');
-          local.forEach(n => { if (!s.docs.some(d => d.id === n.id)) col.doc(n.id).set(n).catch(() => {}); });
-        }
-        notes = s.docs.map(d => Object.assign({ id: d.id }, d.data())); render();
-      }, () => { setMode('local'); notes = lsGet(LK, []); render(); });
-    } catch (e) {}
+    let t = 0;
+    while (!(window.claude && typeof window.claude.use === 'function') && t < 40) { await new Promise(r => setTimeout(r, 250)); t++; }
+    if (!(window.claude && window.claude.use)) return;
+    try { const db = await window.claude.use('db'); if (db) startSync(db); } catch (e) {}
   })();
 
   /* ---- Ancrage ---- */
