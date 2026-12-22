@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TAMAD — Dental Education</title>
+<meta name="claude:search" content="Maquette navigable du site de TAMAD, association tunisienne de formation en dentisterie microscopique et esthétique. On y parcourt l’accueil, l’association, les formations, les intervenants, le congrès TIDS, l’inscription en ligne et les espaces participant et administrateur. Design premium bleu nuit et vert lime, photos des formations et des intervenants.">
+<meta name="description" content="TAMAD — Tunisian Association of Microscopic and Aesthetic Dentistry : formations continues en médecine dentaire, masterclasses et congrès à Tunis.">
+<meta name="theme-color" content="#142D35">
+<link rel="icon" href="__IMG_logo-color__">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Montserrat:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*CSS*/
+</style>
+</head>
+<body>
+<a href="#main" class="btn btn-dark" style="position:absolute;left:-9999px;top:8px;z-index:100" onfocus="this.style.left='8px'" onblur="this.style.left='-9999px'">Aller au contenu</a>
+<div id="top"></div>
+<div id="topbar"></div>
+<header class="header" id="header"></header>
+<main id="main" tabindex="-1"></main>
+<footer class="footer" id="footer"></footer>
+
+<a id="fcta" class="fcta" href="#/formations" aria-label="S'inscrire à une formation"><span class="fc-dot" aria-hidden="true"></span><span class="fc-txt"><b>S'inscrire</b><small id="fcsub">Formations TAMAD</small></span><span class="fc-arr" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+<button type="button" class="mailfab" id="mailfab" aria-label="Ouvrir la boîte d'envoi de démonstration"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3.5 6l8.5 7 8.5-7"/></svg><span>E-mails envoyés (démo)</span><em id="fabcount">0</em></button>
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer" aria-hidden="true" aria-label="Boîte d'envoi">
+ <div class="dh"><div><h3>Boîte d'envoi</h3><p style="margin:4px 0 0;font-size:13px;color:var(--muted)">Démonstration : les e-mails que le site envoie aux participants. En production, ils partent réellement depuis l'adresse de TAMAD.</p></div><button class="xbtn" id="mclose" type="button" aria-label="Fermer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+ <div class="db"><div class="mlist" id="mlist"></div><div class="mview" id="mview"></div></div>
+</aside>
+<div class="modal" id="modal" role="dialog" aria-modal="true"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script>
+/*DATA*/
+/*APP*/
+</script>
+</body>
+</html>
