@@ -46,12 +46,13 @@
   async function pull() {
     try { const r = await fetch(API + '?action=list&t=' + Date.now()); const j = await r.json(); if (!j.ok) throw 0;
       if (mode !== 'shared') { const local = lsGet(LK, []); setMode('shared'); for (const n of local) if (!j.notes.some(x => x.id === n.id)) await api({ action: 'save', note: n }).catch(() => {}); }
-      if (!pop.classList.contains('on')) { notes = j.notes; render(); } }
+      const fresh = Date.now() - 20000; const keep = notes.filter(n => (n._t || 0) > fresh && !j.notes.some(x => x.id === n.id));
+      if (!pop.classList.contains('on')) { notes = j.notes.concat(keep); render(); } }
     catch (e) { if (mode === 'shared') { $r('rv-mode').innerHTML = '<span></span>Connexion interrompue, nouvel essai dans quelques secondes…'; } }
   }
   async function save(n) {
     if (API) {
-      const i = notes.findIndex(x => x.id === n.id); if (i < 0) notes.push(n); else notes[i] = n; render();
+      const loc = Object.assign({}, n, { _t: Date.now() }); const i = notes.findIndex(x => x.id === n.id); if (i < 0) notes.push(loc); else notes[i] = loc; render();
       try { await api({ action: 'save', note: n }); setMode('shared'); } catch (e) { lsSet(LK, notes); $r('rv-mode').innerHTML = '<span></span>Remarque gardée sur cet appareil : le serveur ne répond pas. Elle sera envoyée au prochain chargement.'; }
       return;
     }
