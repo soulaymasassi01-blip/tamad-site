@@ -1,5 +1,6 @@
 /* ===== Mode revue client : pastilles + remarques ===== */
 (() => {
+  const API = /claude/i.test(location.hostname) ? '' : 'https://script.google.com/macros/s/AKfycbzi_18CsxdciGezke7QpzpPbufzAd5vbaE-YoHvxOpNu0W3jwmvCgsOIqFMUuIeLr3D/exec'; // URL de l'application Web Google Apps Script (remarques partagées sans compte)
   const LK = 'tamad_revue_v1', NK = 'tamad_revue_nom';
   const ST = { keep: ['Garder', '✓'], edit: ['Modifier', '✎'], drop: ['Retirer', '✕'] };
   const PAGES = { '': 'Accueil', association: "L'association", formations: 'Formations', formation: 'Fiche formation', intervenants: 'Intervenants', intervenant: 'Fiche intervenant', congres: 'Congrès & Événements', contact: 'Contact', inscription: 'Inscription', confirmation: 'Confirmation', 'espace-participant': 'Espace participant', admin: 'Espace admin' };
@@ -38,7 +39,22 @@
   const sorted = () => notes.slice().sort((a, b) => (a.created || 0) - (b.created || 0));
   function setMode(m) { mode = m; $r('rv-mode').innerHTML = m === 'shared' ? '<span class="ok"></span>Partagées en direct : TAMAD et vous voyez les mêmes remarques.' : '<span></span>Enregistrées sur cet appareil. Quand vous avez fini, copiez le récapitulatif et envoyez-le.'; }
   setMode('local'); notes = lsGet(LK, []);
+  async function api(body) {
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+    if (!r.ok) throw new Error('HTTP ' + r.status); const j = await r.json(); if (!j.ok) throw new Error(j.error || 'erreur'); return j;
+  }
+  async function pull() {
+    try { const r = await fetch(API + '?action=list&t=' + Date.now()); const j = await r.json(); if (!j.ok) throw 0;
+      if (mode !== 'shared') { const local = lsGet(LK, []); setMode('shared'); for (const n of local) if (!j.notes.some(x => x.id === n.id)) await api({ action: 'save', note: n }).catch(() => {}); }
+      if (!pop.classList.contains('on')) { notes = j.notes; render(); } }
+    catch (e) { if (mode === 'shared') { $r('rv-mode').innerHTML = '<span></span>Connexion interrompue, nouvel essai dans quelques secondes…'; } }
+  }
   async function save(n) {
+    if (API) {
+      const i = notes.findIndex(x => x.id === n.id); if (i < 0) notes.push(n); else notes[i] = n; render();
+      try { await api({ action: 'save', note: n }); setMode('shared'); } catch (e) { lsSet(LK, notes); $r('rv-mode').innerHTML = '<span></span>Remarque gardée sur cet appareil : le serveur ne répond pas. Elle sera envoyée au prochain chargement.'; }
+      return;
+    }
     if (col && writable) {
       try { await col.doc(n.id).set(n); if (mode !== 'shared') setMode('shared'); return; }
       catch (e) { writable = false; if (unsub) unsub(); setMode('local'); notes = notes.slice(); }
@@ -46,6 +62,7 @@
     const i = notes.findIndex(x => x.id === n.id); if (i < 0) notes.push(n); else notes[i] = n; lsSet(LK, notes); render();
   }
   async function remove(id) {
+    if (API) { notes = notes.filter(x => x.id !== id); render(); try { await api({ action: 'delete', id }); } catch (e) {} return; }
     if (col && writable) { try { await col.doc(id).delete(); return; } catch (e) { writable = false; if (unsub) unsub(); setMode('local'); } }
     notes = notes.filter(x => x.id !== id); lsSet(LK, notes); render();
   }
@@ -60,7 +77,8 @@
       notes = s.docs.map(d => Object.assign({ id: d.id }, d.data())); render();
     }, () => { col = null; setMode('local'); notes = lsGet(LK, []); render(); });
   }
-  (async () => {
+  if (API) { pull(); setInterval(pull, 10000); addEventListener('focus', pull); }
+  else (async () => {
     let t = 0;
     while (!(window.claude && typeof window.claude.use === 'function') && t < 40) { await new Promise(r => setTimeout(r, 250)); t++; }
     if (!(window.claude && window.claude.use)) return;
