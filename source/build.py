@@ -1,6 +1,6 @@
 import base64,re,os
 h=open('shell.html').read()
-h=h.replace('/*CSS*/',open('styles.css').read()).replace('/*DATA*/',open('data.js').read()).replace('/*APP*/',open('app.js').read())
+h=h.replace('/*CSS*/',open('styles.css').read()).replace('/*DATA*/',open('data.js').read()).replace('/*APP*/',open('app.js').read()+'\n'+open('review.js').read())
 def rep(m):
     n=m.group(1); p='img/'+n+('.png' if os.path.exists('img/'+n+'.png') else '.jpg')
     mt='image/png' if p.endswith('png') else 'image/jpeg'
